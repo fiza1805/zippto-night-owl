@@ -10,8 +10,16 @@ from pydantic import BaseModel
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 app = FastAPI(title='Zippto Intelligence API', version='1.0.0', description='Business intelligence API for Zippto Night Owl')
-app.add_middleware(CORSMiddleware, allow_origins=os.getenv('CORS_ORIGINS','*').split(','), allow_credentials=True, allow_methods=['*'], allow_headers=['*'])
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://zippto-night-916z37duc-fiza70321-6851.vercel.app",
+        "https://zippto-night-owl.vercel.app"
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 def load():
     orders = pd.read_csv(DATA/'orders.csv.gz', compression='gzip', low_memory=False)
