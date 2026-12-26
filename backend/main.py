@@ -13,8 +13,8 @@ app = FastAPI(title='Zippto Intelligence API', version='1.0.0', description='Bus
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://zippto-night-916z37duc-fiza70321-6851.vercel.app",
-        "https://zippto-night-owl.vercel.app"
+    "https://zippto-night-9l6z37duc-fiza70321-6851.vercel.app",
+    "https://zippto-night-owl.vercel.app"
     ],
     allow_credentials=False,
     allow_methods=["*"],
