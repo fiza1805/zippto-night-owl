@@ -15,7 +15,9 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://zippto-night-9l6z37duc-fiza70321-6851.vercel.app",
-        "https://zippto-night-owl.vercel.app"
+        "https://zippto-night-owl.vercel.app",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
     ],
     allow_origin_regex=r"https://zippto-night-[a-z0-9]+-fiza70321-6851\.vercel\.app",
     allow_credentials=False,
@@ -23,7 +25,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 def load():
-    orders = pd.read_csv(DATA/'orders.csv.gz', compression='gzip', low_memory=False)
+    # Load only the columns the API uses, to stay within Render's 512 MB limit
+    cols = ['order_id','customer_id','city','status','gmv','add_net_revenue','final_contribution_margin',
+            'is_test','is_night_order','order_date_ist']
+    orders = pd.read_csv(DATA/'orders.csv.gz', compression='gzip', usecols=cols)
     assign = pd.read_csv(DATA/'experiment_assignment.csv')
     for c in ['gmv','add_net_revenue','final_contribution_margin','delivery_fee','discount','rider_cost','packaging_cost','promised_minutes','delivered_minutes']:
         if c in orders: orders[c] = pd.to_numeric(orders[c], errors='coerce').fillna(0)
