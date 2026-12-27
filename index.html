@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zippto | Night Owl Analytics</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg:#0b1020; --panel:#141c30; --panel2:#19243b;
+  --text:#f1f5ff; --muted:#91a0ba; --accent:#8b9cff;
+  --cyan:#48d6cf; --orange:#ffb66d; --red:#ff777e;
+  --green:#5ee0a0; --border:#27334d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Inter,system-ui,Arial,sans-serif}
+.container{max-width:1400px;margin:auto;padding:28px}
+header{display:flex;justify-content:space-between;align-items:center;
+gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:45px;height:45px;border-radius:14px;background:linear-gradient(135deg,#8b9cff,#48d6cf);
+display:grid;place-items:center;color:#091020;font-weight:900;font-size:22px}
+h1{font-size:25px;margin:0}
+.subtitle{color:var(--muted);font-size:13px;margin-top:5px}
+.header-tag{border:1px solid var(--border);border-radius:30px;
+padding:9px 15px;color:var(--cyan);font-size:12px}
+nav{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
+nav button{background:var(--panel);border:1px solid var(--border);
+color:var(--muted);padding:10px 17px;border-radius:9px;cursor:pointer}
+nav button.active,nav button:hover{background:var(--panel2);
+color:var(--text);border-color:var(--accent)}
+.section{display:none}
+.section.active{display:block}
+.section-heading{margin:25px 0 16px}
+.section-heading h2{font-size:19px;margin:0 0 6px}
+.section-heading p{color:var(--muted);font-size:13px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card{background:var(--panel);border:1px solid var(--border);
+border-radius:14px;padding:19px;min-width:0}
+.kpi-label{font-size:12px;color:var(--muted)}
+.kpi-value{font-size:27px;font-weight:750;margin:12px 0 7px;
+letter-spacing:-.7px}
+.kpi-note{font-size:11px;color:var(--muted)}
+.green{color:var(--green)} .red{color:var(--red)}
+.cyan{color:var(--cyan)} .orange{color:var(--orange)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.chart-card{background:var(--panel);border:1px solid var(--border);
+border-radius:14px;padding:20px;min-width:0}
+.chart-title{font-size:14px;font-weight:650;margin-bottom:5px}
+.chart-sub{font-size:11px;color:var(--muted);margin-bottom:17px}
+.chart-wrap{height:270px;position:relative}
+.table-wrap{overflow-x:auto;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:550}
+td{color:var(--text)}
+select{background:var(--panel2);border:1px solid var(--border);
+color:var(--text);padding:10px;border-radius:8px}
+.filter-row{display:flex;justify-content:space-between;align-items:center;
+gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.insight{border-left:3px solid var(--cyan);background:var(--panel2);
+padding:16px;border-radius:8px;margin-top:16px;font-size:13px;line-height:1.7}
+.warning{border-left-color:var(--orange)}
+.footer{color:var(--muted);font-size:11px;text-align:center;
+padding:30px 0 10px}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;
+font-size:10px;background:#26334d;color:var(--cyan)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+.container{padding:16px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.card{padding:13px}.kpi-value{font-size:21px}
+.charts{grid-template-columns:1fr}
+h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+ <div class="brand">
+  <div class="logo">Z</div>
+  <div>
+   <h1>ZIPPTO <span style="color:var(--cyan)">NIGHT OWL</span></h1>
+   <div class="subtitle">Midnight Delivery | Business Intelligence Dashboard</div>
+  </div>
+ </div>
+ <div class="header-tag">16-WEEK DATASET · 4 CITIES</div>
+</header>
+
+<nav>
+ <button class="active" onclick="showTab('overview',this)">Overview</button>
+ <button onclick="showTab('cities',this)">City Performance</button>
+ <button onclick="showTab('operations',this)">Night Operations</button>
+ <button onclick="showTab('experiment',this)">A/B Experiment</button>
+</nav>
+
+<!-- OVERVIEW -->
+<div id="overview" class="section active">
+ <div class="section-heading">
+  <h2>Business Overview</h2>
+  <p>Understanding the performance and economics of Zippto's midnight delivery service.</p>
+ </div>
+
+ <div class="grid">
+  <div class="card">
+   <div class="kpi-label">TOTAL DELIVERED ORDERS</div>
+   <div class="kpi-value">316,981</div>
+   <div class="kpi-note">Across all 16 weeks</div>
+  </div>
+  <div class="card">
+   <div class="kpi-label">NET GMV</div>
+   <div class="kpi-value">₹95.12M</div>
+   <div class="kpi-note">Across four cities · after refunds</div>
+  </div>
+  <div class="card">
+   <div class="kpi-label">NIGHT ORDER SHARE</div>
+   <div class="kpi-value cyan">16.89%</div>
+   <div class="kpi-note">Since launch · delivered orders</div>
+  </div>
+  <div class="card">
+   <div class="kpi-label">NIGHT CONTRIBUTION / ORDER</div>
+   <div class="kpi-value red">−₹21.52</div>
+   <div class="kpi-note">After allocated store costs</div>
+  </div>
+ </div>
+
+ <div class="charts">
+  <div class="chart-card">
+   <div class="chart-title">Night vs Day: Contribution Margin</div>
+   <div class="chart-sub">Contribution margin per delivered order (₹)</div>
+   <div class="chart-wrap"><canvas id="marginOverview"></canvas></div>
+  </div>
+  <div class="chart-card">
+   <div class="chart-title">Night vs Day: Order Mix</div>
+   <div class="chart-sub">Delivered orders since launch</div>
+   <div class="chart-wrap"><canvas id="mixOverview"></canvas></div>
+  </div>
+ </div>
+
+ <div class="insight">
+  <strong>Key finding:</strong> Night delivery contributes to order volume, but currently loses ₹21.52 per delivered order after allocated store costs. Day orders generate ₹97.17 per order. Night economics need improvement before aggressive expansion.
+ </div>
+</div>
+
+<!-- CITIES -->
+<div id="cities" class="section">
+ <div class="section-heading">
+  <h2>City Performance</h2>
+  <p>Compare revenue and night contribution economics across the four operating cities.</p>
+ </div>
+ <div class="filter-row">
+  <span class="pill">CITY-WISE ANALYSIS</span>
+  <select id="cityFilter" onchange="updateCity()">
+   <option value="all">All cities</option>
+   <option value="Bengaluru">Bengaluru</option>
+   <option value="Mumbai">Mumbai</option>
+   <option value="Gurugram">Gurugram</option>
+   <option value="Hyderabad">Hyderabad</option>
+  </select>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <div class="kpi-label">CITY NET GMV</div>
+   <div class="kpi-value" id="cityGMV">₹95.12M</div>
+   <div class="kpi-note">After refunds</div>
+  </div>
+  <div class="card">
+   <div class="kpi-label">BEST NIGHT MARGIN / ORDER</div>
+   <div class="kpi-value green">Bengaluru</div>
+   <div class="kpi-note">−₹1.77 per order</div>
+  </div>
+  <div class="card">
+   <div class="kpi-label">WORST NIGHT MARGIN / ORDER</div>
+   <div class="kpi-value red">Hyderabad</div>
+   <div class="kpi-note">−₹52.14 per order</div>
+  </div>
+  <div class="card">
+   <div class="kpi-label">LARGEST AGGREGATE NIGHT LOSS</div>
+   <div class="kpi-value red">Gurugram</div>
+   <div class="kpi-note">−₹265,379.95</div>
+  </div>
+ </div>
+
+ <div class="charts">
+  <div class="chart-card">
+   <div class="chart-title">Net GMV by City</div>
+   <div class="chart-sub">₹ · Gross GMV less refunds</div>
+   <div class="chart-wrap"><canvas id="gmvChart"></canvas></div>
+  </div>
+  <div class="chart-card">
+   <div class="chart-title">Night Contribution Margin by City</div>
+   <div class="chart-sub">₹ per delivered night order</div>
+   <div class="chart-wrap"><canvas id="cityMarginChart"></canvas></div>
+  </div>
+ </div>
+
+ <div class="chart-card table-wrap">
+  <div class="chart-title">City Performance Details</div>
+  <table>
+   <thead><tr><th>City</th><th>Net GMV</th><th>Night Orders</th><th>Night Margin / Order</th><th>Total Night Margin</th></tr></thead>
+   <tbody id="cityTable"></tbody>
+  </table>
+ </div>
+ <div class="insight">
+  <strong>Business implication:</strong> Bengaluru is closest to night-order break-even. Hyderabad has the weakest per-order economics, while Gurugram has the largest total night contribution loss. Prioritise city-specific operational improvements.
+ </div>
+</div>
+
+<!-- OPERATIONS -->
+<div id="operations" class="section">
+ <div class="section-heading">
+  <h2>Night Operations</h2>
+  <p>Operational quality, order value, repeat behaviour and refunds.</p>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <div class="kpi-label">NIGHT AVERAGE ORDER VALUE</div>
+   <div class="kpi-value">₹475.08</div>
+   <div class="kpi-note">Day: ₹575.30</div>
+  </div>
+  <div class="card">
+   <div class="kpi-label">NIGHT ON-TIME DELIVERY</div>
+   <div class="kpi-value green">80.31%</div>
+   <div class="kpi-note">Day: 66.58%</div>
+  </div>
+  <div class="card">
+   <div class="kpi-label">NIGHT CUSTOMER REPEAT RATE</div>
+   <div class="kpi-value cyan">85.72%</div>
+   <div class="kpi-note">7,687 of 8,968 customers</div>
+  </div>
+  <div class="card">
+   <div class="kpi-label">NIGHT REFUND RATE</div>
+   <div class="kpi-value orange">2.72%</div>
+   <div class="kpi-note">Day: 1.81%</div>
+  </div>
+ </div>
+ <div class="charts">
+  <div class="chart-card">
+   <div class="chart-title">Night vs Day: Operational Comparison</div>
+   <div class="chart-sub">Percentage metrics</div>
+   <div class="chart-wrap"><canvas id="opsChart"></canvas></div>
+  </div>
+  <div class="chart-card">
+   <div class="chart-title">Average Order Value</div>
+   <div class="chart-sub">Average GMV per delivered order (₹)</div>
+   <div class="chart-wrap"><canvas id="aovChart"></canvas></div>
+  </div>
+ </div>
+ <div class="insight">
+  <strong>Key finding:</strong> Night delivery has a higher on-time rate and a strong repeat-customer rate. However, its average order value is lower and its refund rate is higher than daytime operations.
+ </div>
+</div>
+
+<!-- EXPERIMENT -->
+<div id="experiment" class="section">
+ <div class="section-heading">
+  <h2>Delivery Fee Waiver Experiment</h2>
+  <p>Comparing customers randomly assigned to free delivery versus the control group.</p>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <div class="kpi-label">CONTROL USERS</div>
+   <div class="kpi-value">20,902</div>
+   <div class="kpi-note">No delivery-fee waiver</div>
+  </div>
+  <div class="card">
+   <div class="kpi-label">FREE DELIVERY USERS</div>
+   <div class="kpi-value">21,098</div>
+   <div class="kpi-note">Assigned fee waiver</div>
+  </div>
+  <div class="card">
+   <div class="kpi-label">NIGHT ORDERS / CONTROL USER</div>
+   <div class="kpi-value">0.6501</div>
+   <div class="kpi-note">Since launch</div>
+  </div>
+  <div class="card">
+   <div class="kpi-label">NIGHT ORDERS / FREE DELIVERY USER</div>
+   <div class="kpi-value cyan">0.7467</div>
+   <div class="kpi-note">+14.85% relative lift</div>
+  </div>
+ </div>
+ <div class="charts">
+  <div class="chart-card">
+   <div class="chart-title">Night Orders per Assigned User</div>
+   <div class="chart-sub">Includes assigned users with zero night orders</div>
+   <div class="chart-wrap"><canvas id="experimentChart"></canvas></div>
+  </div>
+  <div class="chart-card">
+   <div class="chart-title">Experiment: Contribution Margin Difference</div>
+   <div class="chart-sub">Free delivery minus control · per assigned customer</div>
+   <div class="chart-wrap"><canvas id="experimentMarginChart"></canvas></div>
+  </div>
+ </div>
+ <div class="insight">
+  <strong>Interpretation:</strong> The free-delivery group placed 14.85% more night orders per assigned user. However, its contribution margin was ₹17.51 lower per assigned customer than the control group. The reported Welch test gives p ≈ 0.0014, with a 95% confidence interval of approximately −₹28.24 to −₹6.79. This suggests the order-frequency gain came with weaker customer contribution economics.
+ </div>
+ <div class="insight warning">
+  <strong>Recommendation:</strong> Do not roll out an unrestricted night delivery-fee waiver. Test targeted incentives with minimum basket values, customer segments and city-level profitability monitoring.
+ </div>
+</div>
+
+<div class="footer">
+ ZIPPTO NIGHT OWL · DATA ANALYTICS PROJECT · INDIA AI OPEN ROUND 2<br>
+ Analysis based on the supplied 16-week dataset. Currency: INR (₹).
+</div>
+</div>
+
+<script>
+const cityData = [
+ {city:"Bengaluru",gmv:32123771.74,orders:10070,margin:-1.77,total:-17815.72},
+ {city:"Mumbai",gmv:29164027.49,orders:8973,margin:-9.41,total:-84421.58},
+ {city:"Gurugram",gmv:17017372.66,orders:5239,margin:-50.65,total:-265379.95},
+ {city:"Hyderabad",gmv:16815852.52,orders:5061,margin:-52.14,total:-263896.17}
+];
+
+const money = n => "₹"+n.toLocaleString("en-IN",{maximumFractionDigits:0});
+const compact = n => "₹"+(n/1000000).toFixed(2)+"M";
+const baseOptions = {
+ responsive:true, maintainAspectRatio:false,
+ plugins:{legend:{labels:{color:"#b7c4dc",boxWidth:12}}},
+ scales:{
+  x:{ticks:{color:"#91a0ba"},grid:{color:"#27334d"}},
+  y:{ticks:{color:"#91a0ba"},grid:{color:"#27334d"}}
+ }
+};
+
+function chart(id,type,labels,datasets,extra={}){
+ const ctx=document.getElementById(id);
+ if(!ctx)return;
+ return new Chart(ctx,{type,data:{labels,datasets:datasets.map(d=>({
+  borderWidth:2,borderRadius:6,tension:.35,...d
+ }))},options:{...baseOptions,...extra}});
+}
+
+chart("marginOverview","bar",["Night","Day"],[
+ {label:"Contribution / order (₹)",data:[-21.52,97.17],
+  backgroundColor:["#ff777e","#5ee0a0"]}
+],{scales:{x:{ticks:{color:"#91a0ba"},grid:{display:false}},
+y:{ticks:{color:"#91a0ba"},grid:{color:"#27334d"}}}});
+
+chart("mixOverview","doughnut",["Night","Day"],[
+ {data:[29343,144383],backgroundColor:["#48d6cf","#6878a5"],borderWidth:0}
+],{plugins:{legend:{position:"bottom",labels:{color:"#b7c4dc"}}}});
+
+let gmvChart=chart("gmvChart","bar",cityData.map(x=>x.city),[
+ {label:"Net GMV",data:cityData.map(x=>x.gmv),
+ backgroundColor:"#8b9cff"}
+],{indexAxis:"y",plugins:{legend:{display:false}},
+ scales:{x:{ticks:{color:"#91a0ba",callback:v=>(v/1000000).toFixed(0)+"M"},
+ grid:{color:"#27334d"}},y:{ticks:{color:"#b7c4dc"},grid:{display:false}}}});
+
+let marginChart=chart("cityMarginChart","bar",cityData.map(x=>x.city),[
+ {label:"Margin / order (₹)",data:cityData.map(x=>x.margin),
+ backgroundColor:["#5ee0a0","#ffb66d","#ff8b80","#ff777e"]}
+],{plugins:{legend:{display:false}}});
+
+function updateCity(){
+ const selected=document.getElementById("cityFilter").value;
+ const rows=selected==="all"?cityData:cityData.filter(x=>x.city===selected);
+ const total=rows.reduce((a,b)=>a+b.gmv,0);
+ document.getElementById("cityGMV").textContent=compact(total);
+ document.getElementById("cityTable").innerHTML=rows.map(x=>`
+ <tr><td>${x.city}</td><td>${money(x.gmv)}</td>
+ <td>${x.orders.toLocaleString("en-IN")}</td>
+ <td class="red">${money(x.margin)}</td><td class="red">${money(x.total)}</td></tr>
+ `).join("");
+ gmvChart.data.labels=rows.map(x=>x.city);
+ gmvChart.data.datasets[0].data=rows.map(x=>x.gmv);
+ gmvChart.update();
+ marginChart.data.labels=rows.map(x=>x.city);
+ marginChart.data.datasets[0].data=rows.map(x=>x.margin);
+ marginChart.update();
+}
+updateCity();
+
+chart("opsChart","bar",["On-time delivery","Refund rate"],[
+ {label:"Night (%)",data:[80.31,2.72],backgroundColor:"#48d6cf"},
+ {label:"Day (%)",data:[66.58,1.81],backgroundColor:"#8b9cff"}
+]);
+chart("aovChart","bar",["Night","Day"],[
+ {label:"Average order value (₹)",data:[475.08,575.30],
+ backgroundColor:["#48d6cf","#8b9cff"]}
+],{plugins:{legend:{display:false}}});
+chart("experimentChart","bar",["Control","Free delivery"],[
+ {label:"Night orders per assigned user",data:[0.6501,0.7467],
+ backgroundColor:["#8b9cff","#48d6cf"]}
+],{plugins:{legend:{display:false}}});
+chart("experimentMarginChart","bar",["Margin difference"],[
+ {label:"₹ per assigned customer",data:[-17.51],
+ backgroundColor:["#ff777e"]}
+],{plugins:{legend:{display:false}}});
+
+function showTab(id,button){
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ button.classList.add("active");
+}
+</script>
+</body>
+</html>
